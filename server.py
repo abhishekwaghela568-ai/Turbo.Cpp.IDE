@@ -35,6 +35,14 @@ body{background:#0000AA;color:#fff;height:100dvh;display:flex;flex-direction:col
 #fileList div:hover{background:#00AA00;color:#000}
 .status-bar{background:#AAA;color:#000;padding:4px 8px;font-size:13px;font-weight:bold;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .status-btn{cursor:pointer}.status-btn:active{background:#00AA00}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;justify-content:center;align-items:center;z-index:999}
+.tc-dialog{background:#AAA;border:2px solid #fff;box-shadow:6px 6px 0 #000;min-width:280px;max-width:90%;font-family:'Courier New',monospace}
+.tc-header{background:#0000AA;color:#fff;padding:2px 6px;font-weight:bold;display:flex;justify-content:space-between}
+.tc-body{padding:15px;text-align:center;color:#000}
+.tc-btn{background:#AAA;border:2px outset #fff;padding:2px 15px;cursor:pointer;margin-top:10px;color:#000;font-weight:bold}
+.tc-btn:active{border:2px inset #fff}
+.out-screen{background:#000;color:#fff;width:85%;height:60%;padding:10px;overflow-y:auto;text-align:left;white-space:pre-wrap;font-size:14px;border:2px solid #fff}
+.out-header{background:#AAA;color:#000;padding:2px 6px;font-weight:bold;display:flex;justify-content:space-between}
 </style></head><body>
 <div class=menu-bar>
 <div class=menu-item onclick=toggleMenu(this)><span class=hotkey>F</span>ile
@@ -65,9 +73,41 @@ ed.addEventListener('input',()=>{localStorage.setItem('currentCode',ed.value)});
 ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ed.selectionStart,en=ed.selectionEnd;ed.value=ed.value.substring(0,s)+'    '+ed.value.substring(en);ed.selectionStart=ed.selectionEnd=s+4;upd()}if(e.ctrlKey&&e.key==='F9'){e.preventDefault();runCode()}if(e.altKey&&e.key==='F9'){e.preventDefault();compileCode()}if(e.key==='F2'){e.preventDefault();saveCpp()}});
 function toggleMenu(el){const a=el.classList.contains('active');document.querySelectorAll('.menu-item').forEach(m=>m.classList.remove('active'));if(!a)el.classList.add('active')}
 document.addEventListener('click',e=>{if(!e.target.closest('.menu-item'))document.querySelectorAll('.menu-item').forEach(m=>m.classList.remove('active'))});
-async function compileCode(){out.className='console';out.textContent='Compiling via Cloud...';stat.textContent='Compiling...';
-try{const r=await fetch('/compile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:ed.value})});const d=await r.json();out.textContent=d.output||'(no output)';if(d.error){out.className='console err';stat.textContent='Error'}else stat.textContent='OK'}catch(e){out.className='console err';out.textContent='Server down.';stat.textContent='Down'}}
+
+
+async function compileCode(){
+    document.getElementById('compileModal').style.display='flex';
+    document.getElementById('compMsg').innerHTML='Main file: NONAME00.CPP<br>Compiling...';
+    document.getElementById('compStats').style.display='none';
+    document.getElementById('compBtn').style.display='none';
+    stat.textContent='Compiling...';
+    
+    try{
+        const r=await fetch('/compile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:ed.value})});
+        const d=await r.json();
+        
+        if(d.error){
+            document.getElementById('compMsg').innerHTML='<b style="color:red">Error in NONAME00.CPP</b><br>'+d.output;
+            document.getElementById('cErr').textContent='1';
+            document.getElementById('compStats').style.display='block';
+            document.getElementById('compBtn').style.display='inline-block';
+            stat.textContent='Error';
+        } else {
+            closeCompileModal();
+            document.getElementById('outText').textContent=d.output || '(No output)';
+            document.getElementById('outputModal').style.display='flex';
+            stat.textContent='Success';
+        }
+    }catch(e){
+        document.getElementById('compMsg').innerHTML='Server down.';
+        document.getElementById('compBtn').style.display='inline-block';
+    }
+}
+function closeCompileModal(){document.getElementById('compileModal').style.display='none'}
+function closeOutputModal(){document.getElementById('outputModal').style.display='none'}a
 function runCode(){compileCode()}
+
+
 async function copyCode(){try{await navigator.clipboard.writeText(ed.value);alert('Copied!')}catch(e){ed.select();document.execCommand('copy');alert('Copied!')}}
 function saveCpp(){const b=new Blob([ed.value],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='NONAME00.cpp';a.click()}
 function newFile(){if(ed.value&&!confirm('Purana code save nahi hai. Naya file kholna hai?'))return;ed.value='#include <iostream>\\nusing namespace std;\\n\\nint main() {\\n    \\n    return 0;\\n}';localStorage.setItem('currentCode',ed.value);upd()}
@@ -77,7 +117,25 @@ function loadFileList(){const files=JSON.parse(localStorage.getItem('savedFiles'
 function loadFile(name){const files=JSON.parse(localStorage.getItem('savedFiles')||'{}');if(files[name]){ed.value=files[name];localStorage.setItem('currentCode',ed.value);upd();document.getElementById('fileList').style.display='none'}}
 window.addEventListener('load',()=>{const saved=localStorage.getItem('currentCode');if(saved)ed.value=saved;upd()});
 upd();
-</script></body></html>"""
+</script><div id="compileModal" class="modal-overlay">
+    <div class="tc-dialog">
+        <div class="tc-header"><span>Compiling</span><span style="cursor:pointer" onclick="closeCompileModal()">[x]</span></div>
+        <div class="tc-body">
+            <div id="compMsg">Main file: NONAME00.CPP<br>Compiling...</div>
+            <div id="compStats" style="margin-top:10px;font-size:12px;text-align:left;display:none">
+                Lines compiled: <span id="cLines">0</span><br>Warnings: <span id="cWarn">0</span><br>Errors: <span id="cErr">0</span>
+            </div>
+            <button id="compBtn" class="tc-btn" style="display:none" onclick="closeCompileModal()">Press any key</button>
+        </div>
+    </div>
+</div>
+<div id="outputModal" class="modal-overlay">
+    <div class="tc-dialog" style="background:#000;border-color:#fff">
+        <div class="out-header"><span>Output</span><span style="cursor:pointer" onclick="closeOutputModal()">[x]</span></div>
+        <div class="out-screen" id="outText"></div>
+        <div style="padding:5px;text-align:right"><button class="tc-btn" onclick="closeOutputModal()">Close</button></div>
+    </div>
+</div></body></html>"""
 
 @app.route('/')
 def home():

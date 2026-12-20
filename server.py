@@ -28,13 +28,14 @@ body{background:#0000AA;color:#fff;height:100dvh;display:flex;flex-direction:col
 #code-editor{flex:1;width:100%;background:#0000AA;color:#FFFF55;border:0;outline:0;resize:none;padding:10px;font-size:15px;line-height:1.4;caret-color:#fff;user-select:text;tab-size:4}
 .window-footer{display:flex;justify-content:space-between;padding:0 10px;margin-bottom:-10px;font-size:12px;font-weight:bold}
 .window-footer span{background:#0000AA;padding:0 6px}
-.console{background:#000;color:#0F0;padding:8px;font-size:12px;height:120px;overflow-y:auto;border-top:2px solid #AAA;white-space:pre-wrap;user-select:text}
-.console.err{color:#F55}
+---
+---
 #fileList{background:#333;color:#fff;padding:5px;font-size:12px;max-height:120px;overflow-y:auto;display:none;border-top:2px solid #AAA}
 #fileList div{padding:3px 6px;cursor:pointer;border-bottom:1px solid #555}
 #fileList div:hover{background:#00AA00;color:#000}
 .status-bar{background:#AAA;color:#000;padding:4px 8px;font-size:13px;font-weight:bold;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .status-btn{cursor:pointer}.status-btn:active{background:#00AA00}
+.maxed{height:calc(100vh - 70px)!important;max-height:none!important}
 .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;justify-content:center;align-items:center;z-index:999}
 .tc-dialog{background:#AAA;border:2px solid #fff;box-shadow:6px 6px 0 #000;min-width:280px;max-width:90%;font-family:'Courier New',monospace}
 .tc-header{background:#0000AA;color:#fff;padding:2px 6px;font-weight:bold;display:flex;justify-content:space-between}
@@ -62,7 +63,9 @@ int main() {
 }</textarea>
 <div class=window-footer><span id=cur>1:1</span><span id=stat>Ready</span></div>
 </div></div>
-<div class=console id=out>Output yahan dikhega...</div>
+
+---
+
 <div id=fileList></div>
 <div class=status-bar><span class=status-btn onclick=clearEd()>F1 Help</span><span class=status-btn onclick=saveCpp()>F2 Save</span><span class=status-btn onclick=saveLocal()>💾 Save</span><span class=status-btn onclick=loadFileList()>📂 Files</span><span class=status-btn onclick=compileCode()>Alt-F9 Compile</span><span class=status-btn onclick=runCode()>Ctrl-F9 Run</span><span class=status-btn onclick=copyCode()>[Copy]</span></div>
 <script>
@@ -103,6 +106,13 @@ async function compileCode(){
         document.getElementById('compBtn').style.display='inline-block';
     }
 }
+
+function toggleEditor(){ed.classList.toggle('maxed')}
+document.addEventListener('DOMContentLoaded',function(){
+  const a=[...document.querySelectorAll('*')].find(e=>e.textContent.trim()==='[↑]'&&!e.children.length);
+  if(a){a.style.cursor='pointer';a.onclick=toggleEditor}
+});
+
 function closeCompileModal(){document.getElementById('compileModal').style.display='none'}
 function closeOutputModal(){document.getElementById('outputModal').style.display='none'}a
 function runCode(){compileCode()}

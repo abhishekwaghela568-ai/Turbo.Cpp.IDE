@@ -54,14 +54,14 @@ body{background:#0000AA;color:#fff;height:100dvh;display:flex;flex-direction:col
 <div class=menu-item onclick=compileCode()><span class=hotkey>C</span>ompile</div>
 </div>
 <div class=editor-wrapper><div class=window-frame>
-<div class=window-header><span class=close-btn onclick=clearEd()>[■]</span><span>NONAME00.CPP</span><span>1=[↑]</span></div>
+<div class=window-header><span class=close-btn onclick=clearEd()>[■]</span><span>NONAME00.CPP</span> </div>
 <textarea id=code-editor spellcheck=false autocapitalize=off autocomplete=off>#include &lt;iostream&gt;
 using namespace std;
 int main() {
     cout &lt;&lt; "Hello from Cloud Turbo C++!" &lt;&lt; endl;
     return 0;
 }</textarea>
-<div class=window-footer><span id=cur>1:1</span><span id=stat>Ready</span></div>
+<div class=window-footer><span id=cur>1:1</span><span id=stat>Ready</span>NONAME00.CPP 1=[<span id="toggleBtn" style="cursor:pointer">↑</span>]</div>
 </div></div>
 
 ---
@@ -108,11 +108,7 @@ async function compileCode(){
 }
 
 function toggleEditor(){ed.classList.toggle('maxed')}
-document.addEventListener('DOMContentLoaded',function(){
-  const a=[...document.querySelectorAll('*')].find(e=>e.textContent.trim()==='[↑]'&&!e.children.length);
-  if(a){a.style.cursor='pointer';a.onclick=toggleEditor}
-});
-
+document.getElementById('toggleBtn').onclick=function(){ed.classList.toggle('maxed')};
 function closeCompileModal(){document.getElementById('compileModal').style.display='none'}
 function closeOutputModal(){document.getElementById('outputModal').style.display='none'}a
 function runCode(){compileCode()}
